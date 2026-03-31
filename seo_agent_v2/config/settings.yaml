@@ -1,0 +1,79 @@
+# SEO Agent Configuration
+# =======================
+
+# LLM Settings
+llm:
+  provider: groq
+  model: llama-3.1-8b-instant
+  temperature: 0.3
+  max_tokens: 4096
+
+# Cache Settings
+cache:
+  enabled: true
+  ttl_seconds: 3600  # 1 hour
+  max_size_mb: 100
+  directory: .cache
+
+# Fetcher Settings
+fetcher:
+  timeout: 15
+  max_retries: 3
+  retry_delay: 2
+  user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+  rate_limit_per_minute: 30
+
+# Rate Limiting
+rate_limit:
+  requests_per_minute: 30
+  burst_size: 5
+
+# Error Handling
+errors:
+  max_consecutive_failures: 5
+  circuit_breaker_timeout: 60
+  log_level: INFO
+
+# Keyword Database
+keywords:
+  predefined:
+    plombier:
+      high_volume: ['plombier', 'plomberie', 'dépannage plombier', 'urgence plombier', 'installation sanitaire']
+      long_tail: ['plombier pas cher près de moi', "réparation fuite d'eau", 'débouchage canalisation', 'installation chauffe-eau', 'rénovation salle de bain']
+      competitors: ['artisan plombier', 'entreprise plomberie', 'professionnel plombier']
+    restaurant:
+      high_volume: ['restaurant', 'resto', 'dîner', 'déjeuner', 'réservation restaurant']
+      long_tail: ['restaurant italien paris', 'menu végétarien', 'restaurant romantic', 'brunch dimanche', 'livraison repas']
+      competitors: ['meilleur restaurant', 'restaurant avis', 'restaurant pas cher']
+    dentiste:
+      high_volume: ['dentiste', 'dentaire', 'soin dentaire', 'dentiste urgence', 'consultation dentiste']
+      long_tail: ['dentiste pas cher', 'dentiste enfants', 'blanchiment dentaire', 'prothèse dentaire', 'orthodontiste']
+      competitors: ['cabinet dentaire', 'clinique dentaire', 'docteur dentiste']
+    default:
+      high_volume: ['service', 'prestation', 'professionnel', 'entreprise', 'devis']
+      long_tail: ['service pas cher', 'meilleur professionnel', 'devis gratuit', 'avis clients', 'proche de chez moi']
+      competitors: ['entreprise leader', 'professionnel qualifié', 'service premium']
+
+# Pages to Analyze
+pages:
+  - name: Accueil
+    path: ""
+  - name: À propos
+    path: /about
+  - name: Services
+    path: /services
+  - name: Contact
+    path: /contact
+
+# Analysis Settings
+analysis:
+  max_content_length: 5000
+  max_links: 50
+  max_images: 20
+  competitor_count: 5
+
+# Report Settings
+report:
+  language: fr
+  format: markdown
+  include_competitors: true

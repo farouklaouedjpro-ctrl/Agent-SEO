@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SEO Audit Report - {{ audit.url }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            font-size: 12px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            margin: 5px 0 0;
+        }
+        
+        .meta {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .meta-item {
+            margin-bottom: 5px;
+        }
+        
+        .meta-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .score-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .score-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .section h3 {
+            color: #34495e;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        .table th {
+            background: #34495e;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-size: 11px;
+        }
+        
+        .table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 11px;
+        }
+        
+        .table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            color: white;
+        }
+        
+        .badge-success { background: #27ae60; }
+        .badge-warning { background: #f39c12; }
+        .badge-danger { background: #e74c3c; }
+        .badge-info { background: #3498db; }
+        
+        .page-break {
+            page-break-before: always;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            color: #7f8c8d;
+            font-size: 10px;
+        }
+        
+        .report-content {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SEO Audit Report</h1>
+        <div class="subtitle">Generated on {{ audit.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+    </div>
+    
+    <div class="meta">
+        <div class="meta-grid">
+            <div class="meta-item">
+                <span class="meta-label">URL:</span> {{ audit.url }}
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Business Type:</span> {{ audit.metier }}
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Audit ID:</span> #{{ audit.id }}
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Status:</span> 
+                <span class="badge badge-{{ 'success' if audit.status == 'completed' else 'warning' }}">
+                    {{ audit.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    {% if audit.overall_score %}
+    <div class="score-card">
+        <span class="score-value">{{ audit.overall_score }}</span>
+        <span class="score-label">Overall SEO Score out of 100</span>
+    </div>
+    {% endif %}
+    
+    {% if audit.report %}
+    <div class="section">
+        <h2>Executive Report</h2>
+        <div class="report-content">{{ audit.report }}</div>
+    </div>
+    {% endif %}
+    
+    {% if page_results %}
+    <div class="page-break"></div>
+    
+    <div class="section">
+        <h2>Page Analysis Results</h2>
+        
+        {% for page_name, result in page_results.items() %}
+        <h3>{{ page_name }}</h3>
+        
+        {% if result.error %}
+        <div class="badge badge-danger">{{ result.error }}</div>
+        {% else %}
+        <table class="table">
+            <tr>
+                <th>URL</th>
+                <td>{{ result.url }}</td>
+            </tr>
+            <tr>
+                <th>Title</th>
+                <td>{{ result.content.title or 'Not found' }}</td>
+            </tr>
+            <tr>
+                <th>Meta Description</th>
+                <td>{{ result.content.meta_description or 'Not found' }}</td>
+            </tr>
+            <tr>
+                <th>Word Count</th>
+                <td>{{ result.content.technical.word_count or 0 }}</td>
+            </tr>
+            <tr>
+                <th>Performance Score</th>
+                <td>
+                    <span class="badge badge-{{ 'success' if result.speed.performance_score >= 70 else 'warning' if result.speed.performance_score >= 40 else 'danger' }}">
+                        {{ result.speed.performance_score or 'N/A' }}/100
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>Mobile Friendly</th>
+                <td>
+                    <span class="badge badge-{{ 'success' if result.mobile.is_mobile_friendly else 'danger' }}">
+                        {{ 'Yes' if result.mobile.is_mobile_friendly else 'No' }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>HTTPS</th>
+                <td>
+                    <span class="badge badge-{{ 'success' if result.security.https_enabled else 'danger' }}">
+                        {{ 'Enabled' if result.security.https_enabled else 'Disabled' }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>Structured Data</th>
+                <td>{{ result.schemas.schema_count or 0 }} schemas detected</td>
+            </tr>
+        </table>
+        {% endif %}
+        
+        {% if not loop.last %}
+        <hr>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if competitor_data %}
+    <div class="page-break"></div>
+    
+    <div class="section">
+        <h2>Competitor Analysis</h2>
+        
+        {% for keyword, comps in competitor_data.items() %}
+        <h3>Keyword: {{ keyword }}</h3>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Domain</th>
+                    <th>Title</th>
+                    <th>Word Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in comps %}
+                <tr>
+                    <td>{{ comp.rank }}</td>
+                    <td>{{ comp.domain }}</td>
+                    <td>{{ comp.title[:50] }}{% if comp.title|length > 50 %}...{% endif %}</td>
+                    <td>{{ comp.analysis.word_count if comp.analysis else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if not loop.last %}
+        <hr>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="footer">
+        <p>Generated by SEO Agent Web Interface</p>
+        <p>Report ID: {{ audit.id }} | {{ audit.created_at.strftime('%Y-%m-%d') }}</p>
+    </div>
+</body>
+</html>

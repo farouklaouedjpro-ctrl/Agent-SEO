@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Audit Report - {{ audit.url }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .report-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin: 30px auto;
+            max-width: 1200px;
+            overflow: hidden;
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, var(--primary-color), #34495e);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .report-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .report-header .subtitle {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        .meta-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .meta-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .meta-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .meta-value {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+        
+        .score-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+        }
+        
+        .score-value {
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content-section {
+            padding: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .report-content {
+            line-height: 1.8;
+            color: #2c3e50;
+        }
+        
+        .report-content h2 {
+            color: var(--primary-color);
+            margin-top: 30px;
+            font-size: 1.3rem;
+        }
+        
+        .report-content h3 {
+            color: #34495e;
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .report-content ul {
+            padding-left: 20px;
+        }
+        
+        .report-content li {
+            margin-bottom: 10px;
+        }
+        
+        .page-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .page-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .competitor-table {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .competitor-table th {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .badge-success {
+            background-color: var(--success-color);
+        }
+        
+        .badge-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .badge-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .badge-info {
+            background-color: var(--secondary-color);
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .report-container {
+                box-shadow: none;
+                margin: 0;
+                border-radius: 0;
+            }
+            
+            .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <div class="report-header">
+            <h1>SEO Audit Report</h1>
+            <div class="subtitle">Comprehensive Analysis for {{ audit.url }}</div>
+            <div class="mt-3">
+                <span class="badge bg-light text-dark">{{ audit.metier }}</span>
+                <span class="badge bg-light text-dark ms-2">{{ audit.created_at.strftime('%Y-%m-%d') }}</span>
+            </div>
+        </div>
+        
+        <div class="meta-section">
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <div class="meta-label">Website URL</div>
+                    <div class="meta-value"><a href="{{ audit.url }}" target="_blank">{{ audit.url }}</a></div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Business Type</div>
+                    <div class="meta-value">{{ audit.metier }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Audit Date</div>
+                    <div class="meta-value">{{ audit.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Status</div>
+                    <div class="meta-value">
+                        <span class="badge badge-{{ 'success' if audit.status == 'completed' else 'warning' }}">
+                            {{ audit.status }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if audit.overall_score %}
+        <div class="score-section">
+            <div class="score-value">{{ audit.overall_score }}</div>
+            <div class="score-label">Overall SEO Score out of 100</div>
+        </div>
+        {% endif %}
+        
+        <div class="content-section">
+            {% if audit.report %}
+            <div class="section-title">
+                <i class="fas fa-file-alt me-2"></i>Executive Report
+            </div>
+            <div class="report-content">
+                {{ audit.report|markdown }}
+            </div>
+            {% endif %}
+            
+            {% if page_results %}
+            <div class="section-title mt-5">
+                <i class="fas fa-file me-2"></i>Page Analysis
+            </div>
+            
+            {% for page_name, result in page_results.items() %}
+            <div class="page-card">
+                <h4>
+                    <i class="fas fa-file-alt me-2"></i>{{ page_name }}
+                    {% if result.content and result.content.technical.word_count %}
+                        <span class="badge badge-info ms-2">{{ result.content.technical.word_count }} words</span>
+                    {% endif %}
+                </h4>
+                
+                {% if result.error %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>{{ result.error }}
+                </div>
+                {% else %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Title</h5>
+                        <p>{{ result.content.title or 'Not found' }}</p>
+                        
+                        <h5>Meta Description</h5>
+                        <p>{{ result.content.meta_description or 'Not found' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Performance Score</h5>
+                        <div class="progress mb-3">
+                            <div class="progress-bar {% if result.speed.performance_score >= 70 %}bg-success{% elif result.speed.performance_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                                 style="width: {{ result.speed.performance_score or 0 }}%">
+                                {{ result.speed.performance_score or 'N/A' }}
+                            </div>
+                        </div>
+                        
+                        <h5>Mobile Friendly</h5>
+                        <p>
+                            {% if result.mobile.is_mobile_friendly %}
+                                <span class="badge badge-success"><i class="fas fa-check me-1"></i>Yes</span>
+                            {% else %}
+                                <span class="badge badge-danger"><i class="fas fa-times me-1"></i>No</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+            
+            {% if competitor_data %}
+            <div class="section-title mt-5">
+                <i class="fas fa-users me-2"></i>Competitor Analysis
+            </div>
+            
+            {% for keyword, comps in competitor_data.items() %}
+            <div class="page-card">
+                <h4><i class="fas fa-key me-2"></i>{{ keyword }}</h4>
+                <table class="table competitor-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Domain</th>
+                            <th>Title</th>
+                            <th>Word Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in comps %}
+                        <tr>
+                            <td><span class="badge badge-info">{{ comp.rank }}</span></td>
+                            <td><strong>{{ comp.domain }}</strong></td>
+                            <td>{{ comp.title[:60] }}{% if comp.title|length > 60 %}...{% endif %}</td>
+                            <td>{{ comp.analysis.word_count if comp.analysis else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="footer">
+            <p>Generated by SEO Agent Web Interface</p>
+            <p>Report ID: {{ audit.id }} | {{ audit.created_at.strftime('%Y-%m-%d') }}</p>
+            <div class="mt-3">
+                <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Print Report
+                </button>
+                <a href="/audit/{{ audit.id }}" class="btn btn-outline-secondary btn-sm ms-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Audit
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

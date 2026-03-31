@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Audit #{{ audit.id }} - {{ audit.url }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/audit">Audits</a></li>
+                <li class="breadcrumb-item active">#{{ audit.id }}</li>
+            </ol>
+        </nav>
+        <h2><i class="fas fa-search"></i> Audit Results</h2>
+        <p class="text-muted">
+            <strong>URL:</strong> <a href="{{ audit.url }}" target="_blank">{{ audit.url }}</a><br>
+            <strong>Business:</strong> {{ audit.metier }}<br>
+            <strong>Date:</strong> {{ audit.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+        </p>
+    </div>
+    <div class="col-auto">
+        <div class="btn-group">
+            <a href="/export/pdf/{{ audit.id }}" class="btn btn-danger">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+            <a href="/export/html/{{ audit.id }}" class="btn btn-warning">
+                <i class="fas fa-file-code"></i> HTML
+            </a>
+            <a href="/export/json/{{ audit.id }}" class="btn btn-info">
+                <i class="fas fa-file-code"></i> JSON
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if audit.status == 'failed' %}
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i> Audit failed: {{ audit.error_message }}
+</div>
+{% elif audit.status == 'running' %}
+<div class="alert alert-info">
+    <i class="fas fa-spinner fa-spin"></i> Audit is running... This page will update automatically.
+    <script>
+        setTimeout(() => window.location.reload(), 5000);
+    </script>
+</div>
+{% else %}
+<div class="row">
+    <!-- Overall Score -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                <h1 class="display-1 fw-bold {% if audit.overall_score >= 70 %}text-success{% elif audit.overall_score >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ audit.overall_score or 'N/A' }}
+                </h1>
+                <p class="text-muted mb-0">Overall SEO Score</p>
+                <div class="progress mt-3" style="height: 10px;">
+                    <div class="progress-bar {% if audit.overall_score >= 70 %}bg-success{% elif audit.overall_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                         role="progressbar" style="width: {{ audit.overall_score or 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Analysis Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4>{{ audit.get_page_results()|length }}</h4>
+                            <small class="text-muted">Pages Analyzed</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4>{{ audit.get_competitor_data()|length }}</h4>
+                            <small class="text-muted">Competitors Found</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4>{{ audit.report|wordcount if audit.report else 0 }}</h4>
+                            <small class="text-muted">Words in Report</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <h4>{{ '✓' if audit.status == 'completed' else '...' }}</h4>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report -->
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-file-alt"></i> SEO Report</h5>
+    </div>
+    <div class="card-body">
+        {% if audit.report %}
+            <div class="report-content">
+                {{ audit.report|markdown }}
+            </div>
+        {% else %}
+            <p class="text-muted">No report available</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Page Results -->
+{% if audit.get_page_results() %}
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-file"></i> Page Analysis</h5>
+    </div>
+    <div class="card-body">
+        <div class="accordion" id="pagesAccordion">
+            {% for page_name, result in audit.get_page_results().items() %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#page{{ loop.index }}">
+                        <strong>{{ page_name }}</strong>
+                        {% if result.content %}
+                            <span class="badge {% if result.content.technical.word_count >= 300 %}bg-success{% else %}bg-warning ms-2{% endif %}">
+                                {{ result.content.technical.word_count }} words
+                            </span>
+                        {% endif %}
+                    </button>
+                </h2>
+                <div id="page{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+                     data-bs-parent="#pagesAccordion">
+                    <div class="accordion-body">
+                        {% if result.error %}
+                            <div class="alert alert-danger">{{ result.error }}</div>
+                        {% else %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Title</h6>
+                                    <p>{{ result.content.title or 'Not found' }}</p>
+                                    
+                                    <h6>Meta Description</h6>
+                                    <p>{{ result.content.meta_description or 'Not found' }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Performance Score</h6>
+                                    <div class="progress mb-3">
+                                        <div class="progress-bar {% if result.speed.performance_score >= 70 %}bg-success{% elif result.speed.performance_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                                             style="width: {{ result.speed.performance_score or 0 }}%">
+                                            {{ result.speed.performance_score or 'N/A' }}
+                                        </div>
+                                    </div>
+                                    
+                                    <h6>Mobile Friendly</h6>
+                                    <p>
+                                        {% if result.mobile.is_mobile_friendly %}
+                                            <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">No</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Competitor Data -->
+{% if audit.get_competitor_data() %}
+<div class="card shadow">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-users"></i> Competitor Analysis</h5>
+    </div>
+    <div class="card-body">
+        {% for keyword, comps in audit.get_competitor_data().items() %}
+            <h6>{{ keyword }}</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Domain</th>
+                            <th>Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in comps %}
+                        <tr>
+                            <td>{{ comp.rank }}</td>
+                            <td>{{ comp.domain }}</td>
+                            <td>{{ comp.title[:100] }}{% if comp.title|length > 100 %}...{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

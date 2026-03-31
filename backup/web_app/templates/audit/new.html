@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}New SEO Audit{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle"></i> New SEO Audit</h4>
+            </div>
+            <div class="card-body">
+                <form id="new-audit-form">
+                    <div class="mb-3">
+                        <label for="url" class="form-label">Website URL *</label>
+                        <input type="url" class="form-control" id="url" name="url" 
+                               placeholder="https://example.com" required>
+                        <div class="form-text">Enter the full URL of the website to analyze</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="metier" class="form-label">Business Type *</label>
+                        <input type="text" class="form-control" id="metier" name="metier" 
+                               placeholder="e.g., plumber, restaurant, dentist" required>
+                        <div class="form-text">Specify the business type for targeted SEO recommendations</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Pages to Analyze</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="pages" value="Accueil" id="page1" checked>
+                                    <label class="form-check-label" for="page1">Home Page</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="pages" value="À propos" id="page2">
+                                    <label class="form-check-label" for="page2">About Page</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="pages" value="Services" id="page3">
+                                    <label class="form-check-label" for="page3">Services Page</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="pages" value="Contact" id="page4">
+                                    <label class="form-check-label" for="page4">Contact Page</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Analysis Type</label>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="analysis_type" value="quick" id="quick" checked>
+                                    <label class="form-check-label fw-bold" for="quick">
+                                        <i class="fas fa-bolt text-warning me-1"></i> Quick Analysis
+                                    </label>
+                                    <div class="text-muted small ms-4">Fast analysis of selected pages only (~2 minutes)</div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="analysis_type" value="full" id="full">
+                                    <label class="form-check-label fw-bold" for="full">
+                                        <i class="fas fa-search text-primary me-1"></i> Full Analysis
+                                    </label>
+                                    <div class="text-muted small ms-4">Pages + Competitor analysis + Detailed report (~10 minutes)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="fas fa-search me-2"></i> Start SEO Audit
+                        </button>
+                        <a href="/audit" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Audits
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Info Card -->
+        <div class="card shadow mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle text-info"></i> What's Included</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-check text-success me-2"></i>Technical SEO</h6>
+                        <ul class="small text-muted">
+                            <li>Title & Meta tags analysis</li>
+                            <li>Heading structure (H1-H6)</li>
+                            <li>Image optimization</li>
+                            <li>Mobile-friendliness</li>
+                            <li>Page speed score</li>
+                            <li>HTTPS & Security</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-check text-success me-2"></i>Content & Keywords</h6>
+                        <ul class="small text-muted">
+                            <li>Keyword recommendations</li>
+                            <li>Content analysis</li>
+                            <li>Competitor comparison (Full only)</li>
+                            <li>Structured data detection</li>
+                            <li>Actionable recommendations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('new-audit-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        url: formData.get('url'),
+        metier: formData.get('metier'),
+        pages: formData.getAll('pages'),
+        analysis_type: formData.get('analysis_type')
+    };
+    
+    // Validate
+    if (!data.url || !data.metier) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    
+    if (data.pages.length === 0) {
+        alert('Please select at least one page to analyze');
+        return;
+    }
+    
+    // Show loading
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Starting audit...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/audit/run', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Redirect to audit view page
+            window.location.href = result.redirect_url;
+        } else {
+            alert('Error: ' + (result.error || 'Unknown error occurred'));
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+</script>
+{% endblock %}

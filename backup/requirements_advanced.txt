@@ -1,0 +1,15 @@
+# SEO Agent Advanced - Dependencies
+
+# Core dependencies
+langchain-groq>=0.1.0
+langchain>=0.1.0
+beautifulsoup4>=4.12.0
+requests>=2.31.0
+
+# Optional - for enhanced features
+# google-api-python-client  # For Google Search Console API
+# semrush  # For SEMrush API
+# ahrefs  # For Ahrefs API
+
+# Installation:
+# pip install -r requirements_advanced.txt

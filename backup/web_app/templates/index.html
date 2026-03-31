@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}SEO Agent - Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-rocket"></i> Quick SEO Audit</h4>
+            </div>
+            <div class="card-body">
+                <form id="quick-audit-form">
+                    <div class="mb-3">
+                        <label for="url" class="form-label">Website URL</label>
+                        <input type="url" class="form-control" id="url" name="url" 
+                               placeholder="https://example.com" required>
+                        <div class="form-text">Enter the full URL of the website to analyze</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="metier" class="form-label">Business Type</label>
+                        <input type="text" class="form-control" id="metier" name="metier" 
+                               placeholder="e.g., plumber, restaurant, dentist" required>
+                        <div class="form-text">Specify the business type for targeted SEO recommendations</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Pages to Analyze</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="pages" value="Accueil" id="page1" checked>
+                            <label class="form-check-label" for="page1">Home Page</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="pages" value="À propos" id="page2">
+                            <label class="form-check-label" for="page2">About Page</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="pages" value="Services" id="page3">
+                            <label class="form-check-label" for="page3">Services Page</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="pages" value="Contact" id="page4">
+                            <label class="form-check-label" for="page4">Contact Page</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Analysis Type</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="analysis_type" value="quick" id="quick" checked>
+                            <label class="form-check-label" for="quick">Quick Analysis (Home Page Only)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="analysis_type" value="full" id="full">
+                            <label class="form-check-label" for="full">Full Analysis (Pages + Competitors)</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Start SEO Audit
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        {% if recent_audits %}
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Audits</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Business</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for audit in recent_audits %}
+                            <tr>
+                                <td>
+                                    <a href="{{ audit.url }}" target="_blank">{{ audit.url[:50] }}{% if audit.url|length > 50 %}...{% endif %}</a>
+                                </td>
+                                <td>{{ audit.metier }}</td>
+                                <td>
+                                    {% if audit.overall_score %}
+                                        <span class="badge {% if audit.overall_score >= 70 %}bg-success{% elif audit.overall_score >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                            {{ audit.overall_score }}/100
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ audit.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <span class="badge {% if audit.status == 'completed' %}bg-success{% elif audit.status == 'running' %}bg-primary{% elif audit.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ audit.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/audit/{{ audit.id }}" class="btn btn-sm btn-outline-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('quick-audit-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        url: formData.get('url'),
+        metier: formData.get('metier'),
+        pages: formData.getAll('pages'),
+        analysis_type: formData.get('analysis_type')
+    };
+    
+    // Show loading
+    const button = this.querySelector('button[type="submit"]');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/audit/run', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            window.location.href = result.redirect_url;
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    } finally {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+});
+</script>
+{% endblock %}

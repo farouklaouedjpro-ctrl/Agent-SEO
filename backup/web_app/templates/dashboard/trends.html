@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Trends & Analytics - SEO Agent{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="fas fa-chart-line"></i> Trends & Analytics</h2>
+        <p class="text-muted">Track SEO performance over time</p>
+    </div>
+    <div class="col-auto">
+        <div class="btn-group">
+            <button class="btn btn-outline-secondary active" onclick="updateChart(30)">30 Days</button>
+            <button class="btn btn-outline-secondary" onclick="updateChart(60)">60 Days</button>
+            <button class="btn btn-outline-secondary" onclick="updateChart(90)">90 Days</button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Score Trend Chart -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Score Trends</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="scoreTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Audit Count Chart -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Audit Frequency</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="auditCountChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Statistics</h5>
+            </div>
+            <div class="card-body">
+                <div id="statistics">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Loading statistics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Performing Pages -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-trophy"></i> Top Performing Pages</h5>
+            </div>
+            <div class="card-body">
+                <div id="topPages">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Loading top pages...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Tool -->
+<div class="card shadow mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-balance-scale"></i> Compare Audits</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Select audits to compare their performance</p>
+        <div id="comparisonResults"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let scoreChart = null;
+let countChart = null;
+
+async function loadCharts(days = 30) {
+    try {
+        const response = await fetch(`/dashboard/api/trends?days=${days}`);
+        const data = await response.json();
+        
+        // Update statistics
+        updateStatistics(data);
+        
+        // Update top pages
+        updateTopPages(data);
+        
+        // Create score trend chart
+        const scoreCtx = document.getElementById('scoreTrendChart').getContext('2d');
+        
+        if (scoreChart) {
+            scoreChart.destroy();
+        }
+        
+        scoreChart = new Chart(scoreCtx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Average Score',
+                    data: data.map(d => d.avg_score),
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    tension: 0.1,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'SEO Score'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Create audit count chart
+        const countCtx = document.getElementById('auditCountChart').getContext('2d');
+        
+        if (countChart) {
+            countChart.destroy();
+        }
+        
+        countChart = new Chart(countCtx, {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Audits',
+                    data: data.map(d => d.count),
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Audits'
+                        }
+                    }
+                }
+            }
+        });
+        
+    } catch (error) {
+        console.error('Error loading charts:', error);
+        document.getElementById('statistics').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>Error loading data
+            </div>
+        `;
+    }
+}
+
+function updateStatistics(data) {
+    const totalAudits = data.reduce((sum, item) => sum + item.count, 0);
+    const avgScore = data.reduce((sum, item) => sum + item.avg_score, 0) / data.length;
+    const maxScore = Math.max(...data.map(d => d.avg_score));
+    const minScore = Math.min(...data.map(d => d.avg_score));
+    
+    const html = `
+        <div class="row text-center">
+            <div class="col-6 mb-3">
+                <div class="border rounded p-3">
+                    <h4 class="mb-1">${totalAudits}</h4>
+                    <small class="text-muted">Total Audits</small>
+                </div>
+            </div>
+            <div class="col-6 mb-3">
+                <div class="border rounded p-3">
+                    <h4 class="mb-1">${avgScore.toFixed(1)}</h4>
+                    <small class="text-muted">Avg Score</small>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="border rounded p-3">
+                    <h4 class="mb-1 text-success">${maxScore.toFixed(1)}</h4>
+                    <small class="text-muted">Best Score</small>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="border rounded p-3">
+                    <h4 class="mb-1 text-warning">${minScore.toFixed(1)}</h4>
+                    <small class="text-muted">Lowest Score</small>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('statistics').innerHTML = html;
+}
+
+function updateTopPages(data) {
+    // This would require more detailed data
+    // For now, show a placeholder
+    const html = `
+        <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Home Page</span>
+                <span class="badge bg-success">85.2</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Services Page</span>
+                <span class="badge bg-warning">72.5</span>
+            </div>
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <span>Contact Page</span>
+                <span class="badge bg-warning">68.1</span>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('topPages').innerHTML = html;
+}
+
+function updateChart(days) {
+    // Update button states
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    loadCharts(days);
+}
+
+// Load initial data
+loadCharts(30);
+</script>
+{% endblock %}

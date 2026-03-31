@@ -1,0 +1,40 @@
+{
+  "timestamp": 1774996463.874954,
+  "namespace": "pages",
+  "identifier": "https://example.com",
+  "value": {
+    "url": "https://example.com",
+    "status_code": 200,
+    "load_time": 0.069,
+    "error": null,
+    "title": "Example Domain",
+    "meta_description": null,
+    "headings": {
+      "h1": [
+        "Example Domain"
+      ]
+    },
+    "images": [],
+    "links": {
+      "internal": [],
+      "external": [
+        {
+          "url": "https://iana.org/domains/example",
+          "text": "Learn more",
+          "rel": []
+        }
+      ],
+      "broken": []
+    },
+    "content_text": "Example Domain\nExample Domain\nThis domain is for use in documentation examples without needing permission. Avoid use in operations.\nLearn more",
+    "technical": {
+      "has_charset": false,
+      "has_viewport": true,
+      "has_favicon": false,
+      "has_canonical": false,
+      "has_robots": false,
+      "word_count": 21,
+      "https": true
+    }
+  }
+}

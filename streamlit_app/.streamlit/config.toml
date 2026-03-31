@@ -1,0 +1,57 @@
+# Streamlit Theme Configuration
+# SEO Agent V2 - Professional Blue/Orange Theme
+
+[theme]
+# Primary accent color (orange for SEO branding)
+primaryColor = "#FF6B35"
+
+# Background color (clean white)
+backgroundColor = "#FFFFFF"
+
+# Secondary background (sidebar, etc.)
+secondaryBackgroundColor = "#F0F2F6"
+
+# Text color (dark for readability)
+textColor = "#262730"
+
+# Font family
+font = "sans serif"
+
+[server]
+# Run in headless mode for deployment
+headless = true
+
+# Disable CORS (Streamlit Cloud handles this)
+enableCORS = false
+
+# Enable XSRF protection
+enableXsrfProtection = true
+
+# Maximum upload size in MB
+maxUploadSize = 10
+
+# Allow websocket origins (for deployment)
+enableWebsocketCompression = true
+
+[browser]
+# Server address
+serverAddress = "0.0.0.0"
+
+# Server port
+serverPort = 8501
+
+# Gather usage stats (set to false for privacy)
+gatherUsageStats = false
+
+[client]
+# Show error details
+showErrorDetails = true
+
+# Toolbar mode
+toolbarMode = "auto"
+
+# Font size
+baseFontSize = 16
+
+# Enable keyboard shortcuts
+enableMarkdownShortcuts = true

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SEO Agent - Canvas Pixel</title>
+    <style>
+        body {
+            background: #0a0a12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: monospace;
+        }
+        h1 { color: #fff; margin-bottom: 10px; }
+        #gameCanvas { border: 4px solid #2d2d44; image-rendering: pixelated; }
+        #status { margin-top: 10px; color: #888; }
+        #controls { margin-top: 10px; display: flex; gap: 8px; }
+        button {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>SEO Agent - Office Pixel</h1>
+    <canvas id="gameCanvas" width="640" height="480"></canvas>
+    <div id="status">Flèches pour déplacer</div>
+    <div id="controls">
+        <button onclick="player.action='idle'">Idle</button>
+        <button onclick="player.action='work'">Work</button>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const P = 4;
+        
+        const player = { x: 200, y: 200, dir: 'down', action: 'idle', frame: 0, moving: false, tx: 200, ty: 200 };
+        
+        // Sprite strings - 13 rows of 10 pixels
+        const idle0 = [
+            "6666666666",
+            "6222222226",
+            "0066666600",
+            "0066666600",
+            "0065555600",
+            "0006660000",
+            "0007777000",
+            "1111111111",
+            "1144444111",
+            "1111111111",
+            "2222222222",
+            "2222222222",
+            "3300000003"
+        ];
+        const idle1 = [
+            "6666666666",
+            "6222222226",
+            "0066666600",
+            "0066666600",
+            "0065555600",
+            "0006660000",
+            "0007777000",
+            "1111111111",
+            "1144444111",
+            "1111111111",
+            "2222222222",
+            "2222222222",
+            "3300000003"
+        ];
+        
+        const walk0 = ["6666666666","6222222226","0066666600","0066666600","0065555600","0006660000","0007777000","1111111111","1144444111","1111111111","2222222222","2200000022","3300000003"];
+        const walk1 = ["6666666666","6222222226","0066666600","0066666600","0065555600","0006660000","0007777000","1111111111","1144444111","1111111111","2202222022","2222222222","3300000003"];
+        const walk2 = ["6666666666","6222222226","0066666600","0066666600","0065555600","0006660000","0007777000","1111111111","1144444111","1111111111","2222222222","2222222222","3300000003"];
+        const walk3 = ["6666666666","6222222226","0066666600","0066666600","0065555600","0006660000","0007777000","1111111111","1144444111","1111111111","2202222022","2222222222","3300000003"];
+        
+        const work0 = ["6666666666","6222222226","0066666600","0065555500","0066666600","0006660000","0007777000","1111111111","1144444111","1111111111","2222222222","2222222222","3300000003"];
+        const work1 = ["6666666666","6222222226","0066666600","0065555500","0066666600","0006660000","0007777000","1111111111","1144444111","1111111111","2222222222","2222222222","3300000003"];
+        
+        const PAL = {0:null,1:'#3498db',2:'#34495e',3:'#1a252f',4:'#e74c3c',5:'#2c3e50',6:'#ffd5b5',7:'#c0392b'};
+        
+        function draw(s, x, y, flip) {
+            for(let r=0; r<13; r++) {
+                for(let c=0; c<10; c++) {
+                    let ch = s[r][c];
+                    if(PAL[ch]) {
+                        ctx.fillStyle = PAL[ch];
+                        let cx = flip ? x+(9-c)*P : x+c*P;
+                        ctx.fillRect(cx, y+r*P, P, P);
+                    }
+                }
+            }
+        }
+        
+        function floor() {
+            for(let x=0; x<640; x+=20) {
+                for(let y=40; y<440; y+=20) {
+                    ctx.fillStyle = ((x+y)/20)%2===0?'#2d2d44':'#252535';
+                    ctx.fillRect(x,y,20,20);
+                }
+            }
+        }
+        
+        function walls() {
+            ctx.fillStyle='#4a4a6a';
+            ctx.fillRect(0,0,640,40);
+            ctx.fillRect(0,40,40,400);
+            ctx.fillRect(600,40,40,400);
+            ctx.fillRect(0,440,640,40);
+        }
+        
+        function desk(x,y, on) {
+            ctx.fillStyle='#8b5a2b'; ctx.fillRect(x,y+20,80,40);
+            ctx.fillStyle='#a0522d'; ctx.fillRect(x-5,y+15,90,10);
+            ctx.fillStyle='#2c3e50'; ctx.fillRect(x+20,y-10,40,30);
+            ctx.fillStyle=on?'#3498db':'#1a1a2e'; ctx.fillRect(x+23,y-7,34,24);
+            ctx.fillStyle='#c0392b'; ctx.fillRect(x+25,y+35,30,20);
+        }
+        
+        function update() {
+            if(player.moving) {
+                let dx = player.tx - player.x, dy = player.ty - player.y, s = 4;
+                if(Math.abs(dx)>s){ player.x+=Math.sign(dx)*s; player.dir=dx>0?'right':'left'; }
+                else if(Math.abs(dy)>s){ player.y+=Math.sign(dy)*s; player.dir=dy>0?'down':'up'; }
+                else{ player.x=player.tx; player.y=player.ty; player.moving=false; player.action='idle'; }
+                if(player.moving) player.frame++;
+            } else { player.frame++; }
+        }
+        
+        function drawP() {
+            let f = player.frame%2;
+            let sp = player.action==='work'? (f?work1:work0) : 
+                     (player.moving? [walk0,walk1,walk2,walk3][player.frame%4] : (f?idle1:idle0));
+            draw(sp, player.x, player.y, player.dir==='left');
+        }
+        
+        function loop() {
+            ctx.fillStyle='#1a1a2e'; ctx.fillRect(0,0,640,480);
+            floor(); walls();
+            [[400,100],[400,200],[400,300],[400,380]].forEach((d,i)=>desk(d[0],d[1],player.action==='work'&&i===0));
+            drawP(); update(); requestAnimationFrame(loop);
+        }
+        
+        document.onkeydown = e => {
+            let dx=0,dy=0;
+            if(e.key==='ArrowUp') dy=-40;
+            if(e.key==='ArrowDown') dy=40;
+            if(e.key==='ArrowLeft') dx=-40;
+            if(e.key==='ArrowRight') dx=40;
+            if(dx||dy){
+                let nx=player.x+dx, ny=player.y+dy;
+                if(nx>50&&nx<480&&ny>50&&ny<380){
+                    player.tx=nx; player.ty=ny; player.moving=true; player.action='walk';
+                    player.dir=dx>0?'right':dx<0?'left':dy>0?'down':'up';
+                }
+            }
+        };
+        
+        loop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - SEO Agent{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="fas fa-bell"></i> Notifications</h2>
+        <p class="text-muted">
+            {% if unread_count > 0 %}
+                You have <strong>{{ unread_count }}</strong> unread notification{% if unread_count > 1 %}s{% endif %}
+            {% else %}
+                No unread notifications
+            {% endif %}
+        </p>
+    </div>
+    <div class="col-auto">
+        {% if unread_count > 0 %}
+            <button class="btn btn-outline-primary" onclick="markAllAsRead()">
+                <i class="fas fa-check-double"></i> Mark all as read
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for notification in notifications %}
+                    <div class="list-group-item notification-item {% if not notification.is_read %}unread type-{{ notification.type }}{% endif %}" 
+                         id="notification-{{ notification.id }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="d-flex align-items-center">
+                                    {% if notification.type == 'ranking_change' %}
+                                        <i class="fas fa-chart-line text-warning me-2"></i>
+                                    {% elif notification.type == 'audit_complete' %}
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                    {% elif notification.type == 'error' %}
+                                        <i class="fas fa-exclamation-triangle text-danger me-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle text-info me-2"></i>
+                                    {% endif %}
+                                    
+                                    <h5 class="mb-1 {% if not notification.is_read %}fw-bold{% endif %}">
+                                        {{ notification.title }}
+                                    </h5>
+                                    
+                                    {% if not notification.is_read %}
+                                        <span class="badge bg-primary ms-2">New</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <p class="mb-1">{{ notification.message }}</p>
+                                
+                                <small class="text-muted">
+                                    {{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% if notification.audit_id %}
+                                        | <a href="/audit/{{ notification.audit_id }}">View Audit</a>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div class="btn-group btn-group-sm">
+                                {% if not notification.is_read %}
+                                    <button class="btn btn-outline-success" onclick="markAsRead({{ notification.id }})" title="Mark as read">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                {% endif %}
+                                <button class="btn btn-outline-danger" onclick="deleteNotification({{ notification.id }})" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    {% if not notifications %}
+                    <div class="list-group-item text-center py-5">
+                        <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                        <h5>No notifications yet</h5>
+                        <p class="text-muted">You'll see notifications here when your audits complete or when there are ranking changes.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Notification Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="notification-settings">
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                            <label class="form-check-label" for="emailNotifications">
+                                Email notifications
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rankingAlerts" checked>
+                            <label class="form-check-label" for="rankingAlerts">
+                                Ranking change alerts
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="auditComplete" checked>
+                            <label class="form-check-label" for="auditComplete">
+                                Audit completion alerts
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> About Notifications</h5>
+            </div>
+            <div class="card-body">
+                <h6><i class="fas fa-chart-line text-warning me-2"></i>Ranking Changes</h6>
+                <p class="small text-muted">You'll be notified when your tracked keywords change positions in search results.</p>
+                
+                <h6><i class="fas fa-check-circle text-success me-2"></i>Audit Completions</h6>
+                <p class="small text-muted">Get alerts when your scheduled or manual audits are completed.</p>
+                
+                <h6><i class="fas fa-exclamation-triangle text-danger me-2"></i>Errors</h6>
+                <p class="small text-muted">Be informed if any audit fails or encounters issues.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function markAsRead(id) {
+    try {
+        const response = await fetch(`/notifications/${id}/read`, {
+            method: 'POST'
+        });
+        
+        if (response.ok) {
+            // Update UI
+            const notification = document.getElementById(`notification-${id}`);
+            notification.classList.remove('unread');
+            notification.classList.remove('type-ranking_change', 'type-audit_complete', 'type-error');
+            
+            // Remove "New" badge
+            const badge = notification.querySelector('.badge');
+            if (badge) badge.remove();
+            
+            // Update mark as read button
+            const readBtn = notification.querySelector('button[onclick^="markAsRead"]');
+            if (readBtn) readBtn.remove();
+            
+            // Update count in header
+            updateNotificationCount();
+        }
+    } catch (error) {
+        console.error('Error marking as read:', error);
+    }
+}
+
+async function markAllAsRead() {
+    if (confirm('Mark all notifications as read?')) {
+        try {
+            const response = await fetch('/notifications/mark-all-read', {
+                method: 'POST'
+            });
+            
+            if (response.ok) {
+                window.location.reload();
+            }
+        } catch (error) {
+            console.error('Error marking all as read:', error);
+        }
+    }
+}
+
+async function deleteNotification(id) {
+    if (confirm('Delete this notification?')) {
+        try {
+            const response = await fetch(`/notifications/${id}`, {
+                method: 'DELETE'
+            });
+            
+            if (response.ok) {
+                // Remove from UI
+                const notification = document.getElementById(`notification-${id}`);
+                notification.remove();
+                
+                // Update count
+                updateNotificationCount();
+                
+                // Show empty state if no notifications left
+                const notifications = document.querySelectorAll('.notification-item');
+                if (notifications.length === 0) {
+                    window.location.reload();
+                }
+            }
+        } catch (error) {
+            console.error('Error deleting notification:', error);
+        }
+    }
+}
+
+async function updateNotificationCount() {
+    try {
+        const response = await fetch('/notifications/api/unread-count');
+        const data = await response.json();
+        
+        // Update badge in navbar if exists
+        const badge = document.getElementById('notification-badge');
+        if (badge) {
+            badge.textContent = data.count;
+            badge.style.display = data.count > 0 ? 'inline' : 'none';
+        }
+    } catch (error) {
+        console.error('Error updating notification count:', error);
+    }
+}
+
+// Form submission
+document.getElementById('notification-settings').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+        emailNotifications: document.getElementById('emailNotifications').checked,
+        rankingAlerts: document.getElementById('rankingAlerts').checked,
+        auditComplete: document.getElementById('auditComplete').checked
+    };
+    
+    try {
+        const response = await fetch('/api/settings/notifications', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            alert('Settings saved successfully!');
+        } else {
+            alert('Error saving settings');
+        }
+    } catch (error) {
+        console.error('Error saving settings:', error);
+        alert('Error: ' + error.message);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SEO Agent{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="fas fa-chart-line"></i> Dashboard</h2>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_audits }}</h4>
+                        <p class="mb-0">Total Audits</p>
+                    </div>
+                    <i class="fas fa-clipboard-list fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="/dashboard/history" class="text-white">View Details <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ completed_audits }}</h4>
+                        <p class="mb-0">Completed</p>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <span class="text-white">{{ (completed_audits / total_audits * 100)|round(1) if total_audits > 0 else 0 }}% success rate</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ avg_score|round(1) }}</h4>
+                        <p class="mb-0">Avg. Score</p>
+                    </div>
+                    <i class="fas fa-star fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <span class="text-white">Out of 100</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ unread_notifications }}</h4>
+                        <p class="mb-0">Notifications</p>
+                    </div>
+                    <i class="fas fa-bell fa-2x opacity-50"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="/notifications" class="text-dark">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Audits -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Audits</h5>
+                <a href="/dashboard/history" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for audit in recent_audits %}
+                            <tr>
+                                <td>
+                                    <a href="/audit/{{ audit.id }}">
+                                        {{ audit.url[:40] }}{% if audit.url|length > 40 %}...{% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if audit.overall_score %}
+                                        <span class="badge {% if audit.overall_score >= 70 %}bg-success{% elif audit.overall_score >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                            {{ audit.overall_score }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ audit.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <span class="badge {% if audit.status == 'completed' %}bg-success{% elif audit.status == 'running' %}bg-primary{% elif audit.status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ audit.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/audit/{{ audit.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trends Chart -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Score Trends</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="trendsChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scheduled Audits -->
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Scheduled Audits</h5>
+            </div>
+            <div class="card-body">
+                {% if scheduled_audits %}
+                    <div class="list-group">
+                        {% for scheduled in scheduled_audits %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ scheduled.url[:30] }}{% if scheduled.url|length > 30 %}...{% endif %}</h6>
+                                    <small class="text-muted">{{ scheduled.frequency }}</small>
+                                </div>
+                                <span class="badge {% if scheduled.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if scheduled.is_active %}Active{% else %}Paused{% endif %}
+                                </span>
+                            </div>
+                            {% if scheduled.next_run %}
+                                <small class="text-muted">Next: {{ scheduled.next_run.strftime('%Y-%m-%d %H:%M') }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No scheduled audits</p>
+                {% endif %}
+                <a href="/settings" class="btn btn-outline-primary btn-sm w-100 mt-3">
+                    <i class="fas fa-cog"></i> Manage Schedules
+                </a>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/audit/new" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Audit
+                    </a>
+                    <a href="/dashboard/trends" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-line"></i> View Trends
+                    </a>
+                    <button class="btn btn-outline-success" onclick="runScheduledAudits()">
+                        <i class="fas fa-play"></i> Run Scheduled Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Trends Chart
+async function loadTrendsChart() {
+    try {
+        const response = await fetch('/dashboard/api/trends?days=30');
+        const data = await response.json();
+        
+        const ctx = document.getElementById('trendsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Average Score',
+                    data: data.map(d => d.avg_score),
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading trends:', error);
+    }
+}
+
+async function runScheduledAudits() {
+    if (confirm('Run all scheduled audits now?')) {
+        try {
+            const response = await fetch('/api/scheduler/run', {
+                method: 'POST'
+            });
+            
+            if (response.ok) {
+                alert('Scheduled audits started!');
+                window.location.reload();
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+}
+
+// Load chart on page load
+loadTrendsChart();
+</script>
+{% endblock %}

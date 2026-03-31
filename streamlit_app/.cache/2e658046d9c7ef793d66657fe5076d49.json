@@ -1,0 +1,76 @@
+{
+  "timestamp": 1774998659.373441,
+  "namespace": "pages",
+  "identifier": "https://farouklaouedj.fr",
+  "value": {
+    "url": "https://farouklaouedj.fr",
+    "status_code": 200,
+    "load_time": 0.163,
+    "error": null,
+    "title": "Farouk LAOUEDJ — Chef de Projet IT, AI & Data | Portfolio",
+    "meta_description": "Farouk LAOUEDJ - Chef de projet IT, Intelligence Artificielle, Data et Système d'information. Expert en gestion de projets IT, analyse de données et IA.",
+    "headings": {
+      "h1": [
+        ""
+      ],
+      "h2": [
+        "Monparcours",
+        "Travauxrécents",
+        "Certifications",
+        "Travaillonsensemble"
+      ]
+    },
+    "images": [],
+    "links": {
+      "internal": [
+        {
+          "url": "https://farouklaouedj.fr#top",
+          "text": "FL",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#a-propos",
+          "text": "À propos",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#projets",
+          "text": "Projets",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#certifications",
+          "text": "Certifications",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#contact",
+          "text": "Contact",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#projets",
+          "text": "Voir mes projets",
+          "rel": []
+        },
+        {
+          "url": "https://farouklaouedj.fr#top",
+          "text": "Retour en haut",
+          "rel": []
+        }
+      ],
+      "external": [],
+      "broken": []
+    },
+    "content_text": "Farouk LAOUEDJ — Chef de Projet IT, AI & Data | Portfolio\nFL\nVoir mes projets\nMe contacter\nScroll\nÀ propos\nMon\nparcours\nLocalisation\nSpécialité\nDisponibilité\nProjets sélectionnés\nTravaux\nrécents\nCredentials\nCertifications\nContact\nTravaillons\nensemble\nUn projet, un poste, une mission ? Écrivez-moi.\ncontact@example.com\nCopier l'email",
+    "technical": {
+      "has_charset": true,
+      "has_viewport": true,
+      "has_favicon": true,
+      "has_canonical": true,
+      "has_robots": true,
+      "word_count": 46,
+      "https": true
+    }
+  }
+}
