@@ -228,6 +228,7 @@ class ContentFetcher:
             'status_code': None,
             'load_time': None,
             'error': None,
+            'html': None,  # Store raw HTML
             **self._parse_html('', url)  # Initialize with empty parsed data
         }
 
@@ -236,6 +237,7 @@ class ContentFetcher:
             response = self._fetch_raw(url)
             result['load_time'] = round(time.time() - start_time, 3)
             result['status_code'] = response.status_code
+            result['html'] = response.text  # Store raw HTML for technical analysis
 
             # Parse the HTML
             parsed = self._parse_html(response.text, url)

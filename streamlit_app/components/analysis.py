@@ -117,9 +117,9 @@ class SEOAnalyzer:
             # Technical analysis
             tech = self._agent.tech_analyzer
             speed = tech.analyze_page_speed(url)
-            mobile = tech.check_mobile_friendly(content.get('html', ''))
+            mobile = tech.check_mobile_friendly(content.get('html', '') or content.get('content_text', ''))
             security = tech.analyze_security(url)
-            schemas = tech.analyze_schemas(content.get('html', ''))
+            schemas = tech.analyze_schemas(content.get('html', '') or content.get('content_text', ''))
 
             # Sitemap and robots
             from urllib.parse import urlparse
